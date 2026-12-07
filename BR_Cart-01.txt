@@ -1,0 +1,27 @@
+User can add more than 3 items to the cart
+
+Description:
+	When user is logged in and on the "Products" page there are buttons "Add to cart" for every item on the page. By clicking on "Add to cart" buttons user can add items to the cart. Maximum number of added items to the cart is 3 but user can add more than 3 items.
+
+Steps to reproduce:
+	1) Open Firefox
+	2) Go to saucedemo.com
+	3) Log in using valid credentials
+	4) Click on "Add to cart" button for 4 items
+
+Expected result:
+	Item number 4 is not added to the cart. Error message appears with text “Maximum number of cart items is 3”. Number “3” is visible over cart icon at the top right corner.
+
+Actual result:
+	Item number 4 is added to the cart. Error message doesn't appear. Number “4” is visible over cart icon at the top right corner.
+
+Priority: 
+	Medium
+Severity: 
+	Medium
+Repro rate: 
+	100%
+
+-------------------------------------------------
+| Screenshot of cart icon with number 4 over it |
+-------------------------------------------------
