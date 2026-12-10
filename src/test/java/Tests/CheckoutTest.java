@@ -1,0 +1,239 @@
+package Tests;
+
+import Base.BaseTest;
+import Pages.*;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.testng.Assert;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
+
+import java.time.Duration;
+
+public class CheckoutTest extends BaseTest {
+
+    @BeforeMethod
+    public void pageSetup(){
+        driver = new ChromeDriver();
+        wait = new WebDriverWait(driver, Duration.ofSeconds(3));
+        driver.manage().window().maximize();
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(3));
+        driver.navigate().to("https://www.saucedemo.com/");
+
+        loginPage = new LoginPage();
+        productsPage = new ProductsPage();
+        cartPage = new CartPage();
+        checkoutInformationPage = new CheckoutInformationPage();
+        checkoutOverviewPage = new CheckoutOverviewPage();
+        checkoutCompletePage = new CheckoutCompletePage();
+    }
+    /* checkoutValues:
+          0) Peter
+          1) Jackson
+          2) 24206
+          3) #
+     */
+    @Test(priority=1)
+    public void userCanCheckOut(){
+        checkOut(5); // 0 for empty cart, 6 to add all products to cart
+
+        checkoutInformationPage.inputFirstName(checkoutValues[0]);
+        checkoutInformationPage.inputLastName(checkoutValues[1]);
+        checkoutInformationPage.inputPostalCode(checkoutValues[2]);
+        checkoutInformationPage.clickOnContinueButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-step-two.html");
+        Assert.assertTrue(checkoutOverviewPage.finishCheckoutButton.isDisplayed());
+
+        checkoutOverviewPage.clickOnFinishCheckoutOverviewButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-complete.html");
+        Assert.assertTrue(checkoutCompletePage.checkoutCompleteGeneratePDFButton.isDisplayed());
+        Assert.assertEquals(checkoutCompletePage.checkoutCompleteCartButton.getText(), "");
+
+    }
+
+    @Test(priority = 2)
+    public void cannotCheckoutWithEmptyCart(){
+        validLogIn();
+        productsPage.clickOnShoppingCartButton();
+        Assert.assertTrue(cartPage.itemsInCart.isEmpty());
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/cart.html");
+
+        cartPage.clickOnCheckoutButton();
+
+        Assert.assertNotEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-step-one.html");
+    }
+
+    @Test(priority = 3)
+    public void cancelCheckoutProcessFromInfoPage(){
+
+        checkOut(3); // 0 for empty cart, 6 to add all products to cart
+
+        checkoutInformationPage.clickOnCancelButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/cart.html");
+        Assert.assertTrue(cartPage.checkoutButton.isDisplayed());
+    }
+
+    @Test(priority = 4)
+    public void cancelCheckoutProcessFromOverviewPage(){
+        checkOut(5);  // 0 for empty cart, 6 to add all products to cart
+
+        checkoutInformationPage.inputFirstName(checkoutValues[0]);
+        checkoutInformationPage.inputLastName(checkoutValues[1]);
+        checkoutInformationPage.inputPostalCode(checkoutValues[2]);
+        checkoutInformationPage.clickOnContinueButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-step-two.html");
+        Assert.assertTrue(checkoutOverviewPage.finishCheckoutButton.isDisplayed());
+
+        checkoutOverviewPage.clickOnCancelCkeckoutOverviewButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/inventory.html");
+        Assert.assertTrue(productsPage.productSort.isDisplayed());
+
+    }
+
+    @Test(priority=5)
+    public void emptyFirstNameField(){
+        checkOut(3); // 0 for empty cart, 6 to add all products to cart
+
+        checkoutInformationPage.inputFirstName("");
+        checkoutInformationPage.inputLastName(checkoutValues[1]);
+        checkoutInformationPage.inputPostalCode(checkoutValues[2]);
+        checkoutInformationPage.clickOnContinueButton();
+
+        Assert.assertTrue(checkoutInformationPage.checkoutErrorMessage.isDisplayed());
+        Assert.assertEquals(checkoutInformationPage.checkoutErrorMessage.getText(), "Error: First Name is required");
+    }
+
+    @Test(priority=6)
+    public void emptyLastNameField(){
+        checkOut(3); // 0 for empty cart, 6 to add all products to cart
+
+        checkoutInformationPage.inputFirstName(checkoutValues[0]);
+        checkoutInformationPage.inputLastName("");
+        checkoutInformationPage.inputPostalCode(checkoutValues[2]);
+        checkoutInformationPage.clickOnContinueButton();
+
+        Assert.assertTrue(checkoutInformationPage.checkoutErrorMessage.isDisplayed());
+        Assert.assertEquals(checkoutInformationPage.checkoutErrorMessage.getText(), "Error: Last Name is required");
+    }
+
+    @Test(priority=7)
+    public void emptyPostalCodeField(){
+        checkOut(3); // 0 for empty cart, 6 to add all products to cart
+
+        checkoutInformationPage.inputFirstName(checkoutValues[0]);
+        checkoutInformationPage.inputLastName(checkoutValues[1]);
+        checkoutInformationPage.inputPostalCode("");
+        checkoutInformationPage.clickOnContinueButton();
+
+        Assert.assertTrue(checkoutInformationPage.checkoutErrorMessage.isDisplayed());
+        Assert.assertEquals(checkoutInformationPage.checkoutErrorMessage.getText(), "Error: Postal Code is required");
+    }
+
+    @Test(priority=8)
+    public void invalidInputsOnCheckout(){
+        checkOut(2); // 0 for empty cart, 6 to add all products to cart
+
+        checkoutInformationPage.inputFirstName(checkoutValues[3]);
+        checkoutInformationPage.inputLastName(checkoutValues[3]);
+        checkoutInformationPage.inputPostalCode(checkoutValues[3]);
+        checkoutInformationPage.clickOnContinueButton();
+
+        Assert.assertTrue(checkoutInformationPage.checkoutErrorMessage.isDisplayed());
+        Assert.assertEquals(checkoutInformationPage.checkoutErrorMessage.getText(), "Error: Invalid First Name");
+    }
+
+    @Test(priority=9)
+    public void closeCheckoutErrorMessage(){
+        checkOut(1); // 0 for empty cart, 6 to add all products to cart
+
+        checkoutInformationPage.clickOnContinueButton();
+        Assert.assertTrue(checkoutInformationPage.checkoutErrorMessage.isDisplayed());
+
+        checkoutInformationPage.clickOnCheckoutErrorMessage();
+        boolean isInvisible = wait.until(ExpectedConditions.invisibilityOf(checkoutInformationPage.checkoutCloseErrorButton));
+        Assert.assertTrue(isInvisible);
+    }
+
+    @Test(priority=10)
+    public void generateCheckoutPDF(){
+        checkOut(5); // 0 for empty cart, 6 to add all products to cart
+
+        checkoutInformationPage.inputFirstName(checkoutValues[0]);
+        checkoutInformationPage.inputLastName(checkoutValues[1]);
+        checkoutInformationPage.inputPostalCode(checkoutValues[2]);
+        checkoutInformationPage.clickOnContinueButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-step-two.html");
+        Assert.assertTrue(checkoutOverviewPage.finishCheckoutButton.isDisplayed());
+
+        checkoutOverviewPage.clickOnFinishCheckoutOverviewButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-complete.html");
+        Assert.assertTrue(checkoutCompletePage.checkoutCompleteGeneratePDFButton.isDisplayed());
+        Assert.assertEquals(checkoutCompletePage.checkoutCompleteCartButton.getText(), "");
+
+        checkoutCompletePage.clickOnGeneratePDFButton();
+    }
+
+    @Test(priority=11)
+    public void returnToProductsAfterCheckout(){
+        checkOut(2); // 0 for empty cart, 6 to add all products to cart
+
+        checkoutInformationPage.inputFirstName(checkoutValues[0]);
+        checkoutInformationPage.inputLastName(checkoutValues[1]);
+        checkoutInformationPage.inputPostalCode(checkoutValues[2]);
+        checkoutInformationPage.clickOnContinueButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-step-two.html");
+        Assert.assertTrue(checkoutOverviewPage.finishCheckoutButton.isDisplayed());
+
+        checkoutOverviewPage.clickOnFinishCheckoutOverviewButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-complete.html");
+        Assert.assertTrue(checkoutCompletePage.checkoutCompleteGeneratePDFButton.isDisplayed());
+
+        checkoutCompletePage.clickOnBackToProductsButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/inventory.html");
+        Assert.assertTrue(productsPage.productSort.isDisplayed());
+        Assert.assertEquals(productsPage.shoppingCartButton.getText(), "");
+    }
+
+    @Test(priority=12)
+    public void cartIsEmptyAfterCompletedCheckout(){
+        checkOut(2); // 0 for empty cart, 6 to add all products to cart
+
+        checkoutInformationPage.inputFirstName(checkoutValues[0]);
+        checkoutInformationPage.inputLastName(checkoutValues[1]);
+        checkoutInformationPage.inputPostalCode(checkoutValues[2]);
+        checkoutInformationPage.clickOnContinueButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-step-two.html");
+        Assert.assertTrue(checkoutOverviewPage.finishCheckoutButton.isDisplayed());
+
+        checkoutOverviewPage.clickOnFinishCheckoutOverviewButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-complete.html");
+        Assert.assertTrue(checkoutCompletePage.checkoutCompleteGeneratePDFButton.isDisplayed());
+        Assert.assertEquals(checkoutCompletePage.checkoutCompleteCartButton.getText(), "");
+
+        checkoutCompletePage.clickOnCartButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/cart.html");
+        Assert.assertTrue(cartPage.itemsInCart.isEmpty());
+    }
+
+
+    @AfterMethod
+    public void afterMethod(){
+        driver.manage().deleteAllCookies();
+        driver.quit();
+    }
+}
