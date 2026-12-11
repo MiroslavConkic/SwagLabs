@@ -217,7 +217,7 @@ public class ProductsTest extends BaseTest {
 
     @AfterMethod
     public void afterMethod(){
-        //driver.manage().deleteAllCookies();
-       // driver.quit();
+        driver.manage().deleteAllCookies();
+        driver.quit();
     }
 }

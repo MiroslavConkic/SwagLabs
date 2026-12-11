@@ -129,7 +129,7 @@ public class LoginTest extends BaseTest {
     }
 
     @Test(priority=9)
-    public void CannotGoBackToPageAfterLogOut(){
+    public void cannotGoBackToPageAfterLogOut(){
         validLogIn();
         productsPage.clickOnHamburgerButton();
         wait.until(ExpectedConditions.elementToBeClickable(productsPage.logoutButton));
@@ -141,7 +141,7 @@ public class LoginTest extends BaseTest {
     }
 
     @Test(priority=10)
-    public void CannotSkipLoginPageByUrl(){
+    public void cannotSkipLoginPageByUrl(){
         driver.navigate().to("https://www.saucedemo.com/inventory.html");
         Assert.assertEquals(loginPage.errorMessage.getText(), "Epic sadface: You can only access '/inventory.html' when you are logged in.");
         Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/");

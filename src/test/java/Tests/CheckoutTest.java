@@ -11,6 +11,8 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CheckoutTest extends BaseTest {
 
@@ -230,10 +232,80 @@ public class CheckoutTest extends BaseTest {
         Assert.assertTrue(cartPage.itemsInCart.isEmpty());
     }
 
+    @Test(priority=13)
+    public void cartItemsMachItemsInCheckout(){
+        validLogIn();
+        int numOfItems = 4;  // How many products to add to cart (max is 6)
+        List<String> itemName = new ArrayList<>();
+        List<String> itemPrice = new ArrayList<>();
+
+        for(int i=0; i<numOfItems; i++){
+            productsPage.clickOnAddToCartButton(i);
+            itemName.add(productsPage.itemName.get(i).getText());
+            itemPrice.add(productsPage.itemPrice.get(i).getText());
+        }
+
+        productsPage.clickOnShoppingCartButton();
+        cartPage.clickOnCheckoutButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-step-one.html");
+        Assert.assertTrue(checkoutInformationPage.postalCodeField.isDisplayed());
+
+        checkoutInformationPage.inputFirstName(checkoutValues[0]);
+        checkoutInformationPage.inputLastName(checkoutValues[1]);
+        checkoutInformationPage.inputPostalCode(checkoutValues[2]);
+        checkoutInformationPage.clickOnContinueButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-step-two.html");
+        Assert.assertTrue(checkoutOverviewPage.finishCheckoutButton.isDisplayed());
+
+        for(int i=0; i<numOfItems; i++){
+            Assert.assertEquals(itemName.get(i), checkoutOverviewPage.checkoutItemName.get(i).getText());
+            Assert.assertEquals(itemPrice.get(i), checkoutOverviewPage.checkoutItemPrice.get(i).getText());
+        }
+
+    }
+
+    @Test(priority=14)
+    public void checkoutPriceCalculationCheck(){
+        validLogIn();
+        int numOfItems = 2;  // How many products to add to cart (max is 6)
+        Double cartTotal = 0.0;
+
+        for(int i=0; i<numOfItems; i++){
+            productsPage.clickOnAddToCartButton(i);
+            String itemStringPrice = productsPage.itemPrice.get(i).getText();
+            cartTotal += Double.parseDouble(itemStringPrice.replace("$", "").trim());
+        }
+
+        productsPage.clickOnShoppingCartButton();
+        cartPage.clickOnCheckoutButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-step-one.html");
+        Assert.assertTrue(checkoutInformationPage.postalCodeField.isDisplayed());
+
+        checkoutInformationPage.inputFirstName(checkoutValues[0]);
+        checkoutInformationPage.inputLastName(checkoutValues[1]);
+        checkoutInformationPage.inputPostalCode(checkoutValues[2]);
+        checkoutInformationPage.clickOnContinueButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-step-two.html");
+        Assert.assertTrue(checkoutOverviewPage.finishCheckoutButton.isDisplayed());
+
+        String checkoutItemTotalString = checkoutOverviewPage.checkoutItemTotal.getText();
+        Double checkoutItemTotal = Double.parseDouble(checkoutItemTotalString.replace("Item total: $", "").trim());
+        String checkoutTaxString = checkoutOverviewPage.checkoutTax.getText();
+        Double checkoutTax = Double.parseDouble(checkoutTaxString.replace("Tax: $", "").trim());
+        String checkoutTotalString = checkoutOverviewPage.checkoutTotal.getText();
+        Double checkoutTotal = Double.parseDouble(checkoutTotalString.replace("Total: $", "").trim());
+
+        Assert.assertEquals(cartTotal, checkoutItemTotal);
+        Assert.assertEquals(checkoutItemTotal+checkoutTax, checkoutTotal);
+    }
 
     @AfterMethod
     public void afterMethod(){
-        driver.manage().deleteAllCookies();
-        driver.quit();
+        //driver.manage().deleteAllCookies();
+        //driver.quit();
     }
 }
