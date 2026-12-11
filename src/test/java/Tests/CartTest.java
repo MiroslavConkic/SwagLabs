@@ -32,12 +32,13 @@ public class CartTest extends BaseTest {
         productDetailsPage = new ProductDetailsPage();
         cartPage = new CartPage();
 
+        /* Username for log in is set in BaseTest class at the top of the file */
         validLogIn();
     }
 
     @Test(priority=1)
     public void addToCartFromProductsPage(){
-        int product = 1; // There are 6 products in total (from 0 to 5)
+        int product = 2; // There are 6 products in total (from 0 to 5)
         String productName = productsPage.itemName.get(product).getText();
         Assert.assertEquals(productsPage.shoppingCartButton.getText(), "");
         Assert.assertTrue(productsPage.itemButton.get(product).getAttribute("name").contains("add-to-cart"));
@@ -107,7 +108,7 @@ public class CartTest extends BaseTest {
 
     @Test(priority=4)
     public void removeFromCartAtProductDetailsPage(){
-        int product = 3; // There are 6 products in total (from 0 to 5)
+        int product = 1; // There are 6 products in total (from 0 to 5)
 
         String productName = productsPage.itemName.get(product).getText();
         productsPage.clickOnProduct(productName);

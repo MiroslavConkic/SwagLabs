@@ -39,7 +39,7 @@ public class CheckoutTest extends BaseTest {
      */
     @Test(priority=1)
     public void userCanCheckOut(){
-        checkOut(5); // 0 for empty cart, 6 to add all products to cart
+        goToCheckOut(5); // 0 for empty cart, 6 to add all products to cart
 
         checkoutInformationPage.inputFirstName(checkoutValues[0]);
         checkoutInformationPage.inputLastName(checkoutValues[1]);
@@ -67,12 +67,13 @@ public class CheckoutTest extends BaseTest {
         cartPage.clickOnCheckoutButton();
 
         Assert.assertNotEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-step-one.html");
+        Assert.assertEquals(cartPage.cartPageTitle.getText(), "1");
     }
 
     @Test(priority = 3)
     public void cancelCheckoutProcessFromInfoPage(){
 
-        checkOut(3); // 0 for empty cart, 6 to add all products to cart
+        goToCheckOut(3); // 0 for empty cart, 6 to add all products to cart
 
         checkoutInformationPage.clickOnCancelButton();
 
@@ -82,7 +83,7 @@ public class CheckoutTest extends BaseTest {
 
     @Test(priority = 4)
     public void cancelCheckoutProcessFromOverviewPage(){
-        checkOut(5);  // 0 for empty cart, 6 to add all products to cart
+        goToCheckOut(5);  // 0 for empty cart, 6 to add all products to cart
 
         checkoutInformationPage.inputFirstName(checkoutValues[0]);
         checkoutInformationPage.inputLastName(checkoutValues[1]);
@@ -101,7 +102,7 @@ public class CheckoutTest extends BaseTest {
 
     @Test(priority=5)
     public void emptyFirstNameField(){
-        checkOut(3); // 0 for empty cart, 6 to add all products to cart
+        goToCheckOut(3); // 0 for empty cart, 6 to add all products to cart
 
         checkoutInformationPage.inputFirstName("");
         checkoutInformationPage.inputLastName(checkoutValues[1]);
@@ -114,7 +115,7 @@ public class CheckoutTest extends BaseTest {
 
     @Test(priority=6)
     public void emptyLastNameField(){
-        checkOut(3); // 0 for empty cart, 6 to add all products to cart
+        goToCheckOut(3); // 0 for empty cart, 6 to add all products to cart
 
         checkoutInformationPage.inputFirstName(checkoutValues[0]);
         checkoutInformationPage.inputLastName("");
@@ -127,7 +128,7 @@ public class CheckoutTest extends BaseTest {
 
     @Test(priority=7)
     public void emptyPostalCodeField(){
-        checkOut(3); // 0 for empty cart, 6 to add all products to cart
+        goToCheckOut(3); // 0 for empty cart, 6 to add all products to cart
 
         checkoutInformationPage.inputFirstName(checkoutValues[0]);
         checkoutInformationPage.inputLastName(checkoutValues[1]);
@@ -140,7 +141,7 @@ public class CheckoutTest extends BaseTest {
 
     @Test(priority=8)
     public void invalidInputsOnCheckout(){
-        checkOut(2); // 0 for empty cart, 6 to add all products to cart
+        goToCheckOut(2); // 0 for empty cart, 6 to add all products to cart
 
         checkoutInformationPage.inputFirstName(checkoutValues[3]);
         checkoutInformationPage.inputLastName(checkoutValues[3]);
@@ -153,7 +154,7 @@ public class CheckoutTest extends BaseTest {
 
     @Test(priority=9)
     public void closeCheckoutErrorMessage(){
-        checkOut(1); // 0 for empty cart, 6 to add all products to cart
+        goToCheckOut(1); // 0 for empty cart, 6 to add all products to cart
 
         checkoutInformationPage.clickOnContinueButton();
         Assert.assertTrue(checkoutInformationPage.checkoutErrorMessage.isDisplayed());
@@ -165,7 +166,7 @@ public class CheckoutTest extends BaseTest {
 
     @Test(priority=10)
     public void generateCheckoutPDF(){
-        checkOut(5); // 0 for empty cart, 6 to add all products to cart
+        goToCheckOut(5); // 0 for empty cart, 6 to add all products to cart
 
         checkoutInformationPage.inputFirstName(checkoutValues[0]);
         checkoutInformationPage.inputLastName(checkoutValues[1]);
@@ -186,7 +187,7 @@ public class CheckoutTest extends BaseTest {
 
     @Test(priority=11)
     public void returnToProductsAfterCheckout(){
-        checkOut(2); // 0 for empty cart, 6 to add all products to cart
+        goToCheckOut(2); // 0 for empty cart, 6 to add all products to cart
 
         checkoutInformationPage.inputFirstName(checkoutValues[0]);
         checkoutInformationPage.inputLastName(checkoutValues[1]);
@@ -210,7 +211,7 @@ public class CheckoutTest extends BaseTest {
 
     @Test(priority=12)
     public void cartIsEmptyAfterCompletedCheckout(){
-        checkOut(2); // 0 for empty cart, 6 to add all products to cart
+        goToCheckOut(2); // 0 for empty cart, 6 to add all products to cart
 
         checkoutInformationPage.inputFirstName(checkoutValues[0]);
         checkoutInformationPage.inputLastName(checkoutValues[1]);
@@ -269,7 +270,7 @@ public class CheckoutTest extends BaseTest {
     @Test(priority=14)
     public void checkoutPriceCalculationCheck(){
         validLogIn();
-        int numOfItems = 2;  // How many products to add to cart (max is 6)
+        int numOfItems = 6;  // How many products to add to cart (max is 6)
         Double cartTotal = 0.0;
 
         for(int i=0; i<numOfItems; i++){
@@ -305,7 +306,7 @@ public class CheckoutTest extends BaseTest {
 
     @AfterMethod
     public void afterMethod(){
-        //driver.manage().deleteAllCookies();
-        //driver.quit();
+        driver.manage().deleteAllCookies();
+        driver.quit();
     }
 }

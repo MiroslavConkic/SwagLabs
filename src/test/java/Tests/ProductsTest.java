@@ -1,10 +1,7 @@
 package Tests;
 
 import Base.BaseTest;
-import Pages.CartPage;
-import Pages.LoginPage;
-import Pages.ProductDetailsPage;
-import Pages.ProductsPage;
+import Pages.*;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -24,7 +21,7 @@ public class ProductsTest extends BaseTest {
     @BeforeMethod
     public void pageSetUp(){
         driver = new ChromeDriver();
-        wait = new WebDriverWait(driver, Duration.ofSeconds(2));
+        wait = new WebDriverWait(driver, Duration.ofSeconds(5));
         driver.manage().window().maximize();
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
         driver.navigate().to("https://www.saucedemo.com/");
@@ -33,6 +30,7 @@ public class ProductsTest extends BaseTest {
         productsPage = new ProductsPage();
         productDetailsPage = new ProductDetailsPage();
         cartPage = new CartPage();
+        dynamicCatalogPage = new DynamicCatalogPage();
 
         validLogIn();
     }
@@ -213,6 +211,82 @@ public class ProductsTest extends BaseTest {
         Assert.assertTrue(driver.getCurrentUrl().contains("https://www.saucedemo.com/inventory.html"));
         Assert.assertEquals(productsPage.productsPageTitle.getText(), "Products");
         Assert.assertTrue(productsPage.productSort.isDisplayed());
+    }
+
+    @Test(priority=14)
+    public void lazyLoadTest(){
+
+        productsPage.clickOnHamburgerButton();
+
+        wait.until(ExpectedConditions.elementToBeClickable(productsPage.hamburgerCloseButton));
+        Assert.assertEquals(productsPage.hamburgerMenu.getDomProperty("hidden"), "false"); // Open
+
+        productsPage.clickOnDynamicCatalogButton();
+        productsPage.clickOnLazyLoadButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/dynamic-catalog-lazy-load.html");
+
+        int startCardsNumber = dynamicCatalogPage.dynamicProductCard.size();
+
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView(true);",
+                productsPage.saucelabsXButton
+        );
+
+        int endCardsNumber = dynamicCatalogPage.dynamicProductCard.size();
+        Assert.assertTrue(startCardsNumber<endCardsNumber);
+
+    }
+
+    @Test(priority=15)
+    public void spinnerTest(){
+
+        productsPage.clickOnHamburgerButton();
+
+        wait.until(ExpectedConditions.elementToBeClickable(productsPage.hamburgerCloseButton));
+        Assert.assertEquals(productsPage.hamburgerMenu.getDomProperty("hidden"), "false"); // Open
+
+        productsPage.clickOnDynamicCatalogButton();
+        productsPage.clickOnSpinnerButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/dynamic-catalog-spinner.html");
+
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.className("dynamic_catalog_card")));
+
+        for(int i=0; i<dynamicCatalogPage.dynamicProductCard.size(); i++){
+            Assert.assertTrue(dynamicCatalogPage.dynamicProductCard.get(i).isDisplayed());
+        }
+
+    }
+
+    @Test(priority=16)
+    public void sliderTest(){
+
+        List<String> products = new ArrayList<>();
+
+        products.add(productsPage.itemName.get(1).getText());
+        products.add(productsPage.itemName.get(2).getText());
+        products.add(productsPage.itemName.get(4).getText());
+        products.add(productsPage.itemName.get(5).getText());
+        products.add(productsPage.itemName.get(3).getText());
+
+        productsPage.clickOnHamburgerButton();
+
+        wait.until(ExpectedConditions.elementToBeClickable(productsPage.hamburgerCloseButton));
+        Assert.assertEquals(productsPage.hamburgerMenu.getDomProperty("hidden"), "false"); // Open
+
+        productsPage.clickOnDynamicCatalogButton();
+        productsPage.clickOnSliderButton();
+
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/dynamic-catalog-slider.html");
+
+        // Loop that checks if all 6 cards are displayed correctly
+        for(int i=0; i<products.size(); i++){
+            Assert.assertEquals(dynamicCatalogPage.dynamicProductCardImage.getAttribute("alt"), products.get(i));
+            if(i< products.size()-1){
+            wait.until(ExpectedConditions.attributeToBe(dynamicCatalogPage.dynamicProductCardImage, "alt", products.get(i+1)));
+            }
+        }
     }
 
     @AfterMethod

@@ -70,6 +70,18 @@ public class ProductsPage extends BaseTest {
     @FindBy(className = "inventory_item")
     public List<WebElement> inventoryItems;
 
+    @FindBy(id="dynamic_catalog_sidebar_link")
+    public WebElement hamburgerMenuDynamicCatalogButton;
+
+    @FindBy(id="dynamic_catalog_lazy_load_link")
+    public WebElement hamburgerMenuLazyLoadButton;
+
+    @FindBy(id = "dynamic_catalog_spinner_link")
+    public WebElement spinnerButton;
+
+    @FindBy(id = "dynamic_catalog_slider_link")
+    public WebElement sliderButton;
+
     // Actions -----------------------------------------------
 
     public void clickOnHamburgerButton(){
@@ -138,4 +150,19 @@ public class ProductsPage extends BaseTest {
         itemButton.get(product).click();
     }
 
+    public void clickOnDynamicCatalogButton(){
+        hamburgerMenuDynamicCatalogButton.click();
+    }
+
+    public void clickOnLazyLoadButton(){
+        hamburgerMenuLazyLoadButton.click();
+    }
+
+    public void clickOnSpinnerButton(){
+        spinnerButton.click();
+    }
+
+    public void clickOnSliderButton(){
+        sliderButton.click();
+    }
 }

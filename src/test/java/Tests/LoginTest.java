@@ -28,8 +28,9 @@ public class LoginTest extends BaseTest {
     }
 
     @Test(priority=1)
+    /* Username is set in BaseTest class at the top of the file */
     public void userCanLogin(){
-        loginPage.inputUserName(usernames[0]);
+        loginPage.inputUserName(username);
         loginPage.inputPassword(passwords[0]);
         loginPage.clickOnLoginButton();
 
@@ -40,6 +41,7 @@ public class LoginTest extends BaseTest {
 
     @Test(priority=2)
     public void invalidUsername(){
+        /* Username is set in BaseTest class at the top of the file */
         loginPage.inputUserName(usernames[6]);
         loginPage.inputPassword(passwords[0]);
         loginPage.clickOnLoginButton();
@@ -52,7 +54,8 @@ public class LoginTest extends BaseTest {
 
     @Test(priority=3)
     public void invalidPassword(){
-        loginPage.inputUserName(usernames[0]);
+        /* Username is set in BaseTest class at the top of the file */
+        loginPage.inputUserName(username);
         loginPage.inputPassword(passwords[1]);
         loginPage.clickOnLoginButton();
 
@@ -77,7 +80,8 @@ public class LoginTest extends BaseTest {
 
     @Test(priority=5)
     public void emptyPasswordField(){
-        loginPage.inputUserName(usernames[0]);
+        /* Username is set in BaseTest class at the top of the file */
+        loginPage.inputUserName(username);
         loginPage.inputPassword("");
         loginPage.clickOnLoginButton();
 
@@ -103,6 +107,7 @@ public class LoginTest extends BaseTest {
 
     @Test(priority=7)
     public void userCanLogOut(){
+        /* Username for log in is set in BaseTest class at the top of the file */
         validLogIn();
         productsPage.clickOnHamburgerButton();
         wait.until(ExpectedConditions.elementToBeClickable(productsPage.logoutButton));
@@ -130,6 +135,8 @@ public class LoginTest extends BaseTest {
 
     @Test(priority=9)
     public void cannotGoBackToPageAfterLogOut(){
+        /* Username for log in is set in BaseTest class at the top of the file */
+
         validLogIn();
         productsPage.clickOnHamburgerButton();
         wait.until(ExpectedConditions.elementToBeClickable(productsPage.logoutButton));

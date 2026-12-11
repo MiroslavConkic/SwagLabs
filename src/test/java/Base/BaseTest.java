@@ -1,7 +1,9 @@
 package Base;
 
 import Pages.*;
+import io.github.bonigarcia.wdm.WebDriverManager;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 import org.testng.annotations.AfterClass;
@@ -18,6 +20,9 @@ public class BaseTest {
             "visual_user", //5
             "invalid_username" //6
     };
+
+    public String username = usernames[0];
+
 
     public String[] passwords = {
             "secret_sauce",  //0
@@ -48,10 +53,11 @@ public class BaseTest {
     public CheckoutInformationPage checkoutInformationPage;
     public CheckoutOverviewPage checkoutOverviewPage;
     public CheckoutCompletePage checkoutCompletePage;
+    public DynamicCatalogPage dynamicCatalogPage;
 
     @BeforeClass
     public void setUp(){
-        //WebDriverManager.chromedriver().setup();
+        WebDriverManager.chromedriver().setup();
     }
 
     @AfterClass
@@ -60,15 +66,17 @@ public class BaseTest {
     }
 
     public void validLogIn(){
-        loginPage.inputUserName(usernames[0]);
+        loginPage.inputUserName(username);
         loginPage.inputPassword(passwords[0]);
         loginPage.clickOnLoginButton();
+
+        wait.until(ExpectedConditions.urlToBe("https://www.saucedemo.com/inventory.html"));
         Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/inventory.html");
         Assert.assertEquals(productsPage.productsPageTitle.getText(), "Products");
         Assert.assertTrue(productsPage.productSort.isDisplayed());
     }
 
-    public void checkOut(int numOfItems){
+    public void goToCheckOut(int numOfItems){
         validLogIn();
         for(int i=0; i<numOfItems; i++){
             productsPage.clickOnAddToCartButton(i);
