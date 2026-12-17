@@ -47,4 +47,22 @@ public class CheckoutOverviewPage extends BaseTest {
         finishCheckoutButton.click();
     }
 
+    public double convertCheckoutItemTotalToDouble(){
+        String checkoutItemTotalString = checkoutItemTotal.getText();
+        Double checkoutItemTotal = Double.parseDouble(checkoutItemTotalString.replace("Item total: $", "").trim());
+        return checkoutItemTotal;
+    }
+
+    public double convertCheckoutTaxToDouble(){
+        String checkoutTaxString = checkoutTax.getText();
+        Double checkoutTax = Double.parseDouble(checkoutTaxString.replace("Tax: $", "").trim());
+        return checkoutTax;
+    }
+
+    public double convertCheckoutTotalToDouble(){
+        String checkoutTotalString = checkoutTotal.getText();
+        Double checkoutTotal = Double.parseDouble(checkoutTotalString.replace("Total: $", "").trim());
+        return checkoutTotal;
+    }
+
 }

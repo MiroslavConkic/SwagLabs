@@ -108,7 +108,7 @@ public class LoginTest extends BaseTest {
     @Test(priority=7)
     public void userCanLogOut(){
         /* Username for log in is set in BaseTest class at the top of the file */
-        validLogIn();
+        userLogIn();
         productsPage.clickOnHamburgerButton();
         wait.until(ExpectedConditions.elementToBeClickable(productsPage.logoutButton));
         productsPage.clickOnLogoutButton();
@@ -137,7 +137,7 @@ public class LoginTest extends BaseTest {
     public void cannotGoBackToPageAfterLogOut(){
         /* Username for log in is set in BaseTest class at the top of the file */
 
-        validLogIn();
+        userLogIn();
         productsPage.clickOnHamburgerButton();
         wait.until(ExpectedConditions.elementToBeClickable(productsPage.logoutButton));
         productsPage.clickOnLogoutButton();

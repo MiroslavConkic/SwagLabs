@@ -32,7 +32,7 @@ public class ProductsTest extends BaseTest {
         cartPage = new CartPage();
         dynamicCatalogPage = new DynamicCatalogPage();
 
-        validLogIn();
+        userLogIn();
     }
 
     @Test(priority=1)

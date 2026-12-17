@@ -6,7 +6,6 @@ import Pages.LoginPage;
 import Pages.ProductDetailsPage;
 import Pages.ProductsPage;
 import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -33,13 +32,14 @@ public class CartTest extends BaseTest {
         cartPage = new CartPage();
 
         /* Username for log in is set in BaseTest class at the top of the file */
-        validLogIn();
+        userLogIn();
     }
 
     @Test(priority=1)
     public void addToCartFromProductsPage(){
         int product = 2; // There are 6 products in total (from 0 to 5)
         String productName = productsPage.itemName.get(product).getText();
+
         Assert.assertEquals(productsPage.shoppingCartButton.getText(), "");
         Assert.assertTrue(productsPage.itemButton.get(product).getAttribute("name").contains("add-to-cart"));
 
@@ -80,6 +80,7 @@ public class CartTest extends BaseTest {
     public void removeFromCartAtProductsPage(){
         int product = 1; // There are 6 products in total (from 0 to 5)
         String productName = productsPage.itemName.get(product).getText();
+
         Assert.assertEquals(productsPage.shoppingCartButton.getText(), "");
         Assert.assertTrue(productsPage.itemButton.get(product).getAttribute("name").contains("add-to-cart"));
 
@@ -109,8 +110,8 @@ public class CartTest extends BaseTest {
     @Test(priority=4)
     public void removeFromCartAtProductDetailsPage(){
         int product = 1; // There are 6 products in total (from 0 to 5)
-
         String productName = productsPage.itemName.get(product).getText();
+
         productsPage.clickOnProduct(productName);
 
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("add-to-cart")));
@@ -162,7 +163,6 @@ public class CartTest extends BaseTest {
 
     @Test(priority=6)
     public void removeMultipleItemsFromCartOnProductsPage(){
-
         int numberOfItems = productsPage.inventoryItems.size();
 
         addMultipleItemsToCart();

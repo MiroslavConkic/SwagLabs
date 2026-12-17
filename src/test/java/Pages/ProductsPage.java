@@ -165,4 +165,16 @@ public class ProductsPage extends BaseTest {
     public void clickOnSliderButton(){
         sliderButton.click();
     }
+
+    public double calculateCartTotalPrice(int numOfItems){
+        double cartTotalPrice = 0;
+
+        for(int i=0; i<numOfItems; i++){
+            clickOnAddToCartButton(i);
+            String itemStringPrice = itemPrice.get(i).getText();
+            cartTotalPrice += Double.parseDouble(itemStringPrice.replace("$", "").trim());
+        }
+
+        return cartTotalPrice;
+    }
 }

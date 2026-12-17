@@ -59,7 +59,7 @@ public class CheckoutTest extends BaseTest {
 
     @Test(priority = 2)
     public void cannotCheckoutWithEmptyCart(){
-        validLogIn();
+        userLogIn();
         productsPage.clickOnShoppingCartButton();
         Assert.assertTrue(cartPage.itemsInCart.isEmpty());
         Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/cart.html");
@@ -235,7 +235,7 @@ public class CheckoutTest extends BaseTest {
 
     @Test(priority=13)
     public void cartItemsMachItemsInCheckout(){
-        validLogIn();
+        userLogIn();
         int numOfItems = 4;  // How many products to add to cart (max is 6)
         List<String> itemName = new ArrayList<>();
         List<String> itemPrice = new ArrayList<>();
@@ -269,15 +269,9 @@ public class CheckoutTest extends BaseTest {
 
     @Test(priority=14)
     public void checkoutPriceCalculationCheck(){
-        validLogIn();
-        int numOfItems = 6;  // How many products to add to cart (max is 6)
-        Double cartTotal = 0.0;
-
-        for(int i=0; i<numOfItems; i++){
-            productsPage.clickOnAddToCartButton(i);
-            String itemStringPrice = productsPage.itemPrice.get(i).getText();
-            cartTotal += Double.parseDouble(itemStringPrice.replace("$", "").trim());
-        }
+        userLogIn();
+        // How many products to add to cart 0...6 (max is 6)
+        Double cartTotal = productsPage.calculateCartTotalPrice(6);
 
         productsPage.clickOnShoppingCartButton();
         cartPage.clickOnCheckoutButton();
@@ -293,12 +287,9 @@ public class CheckoutTest extends BaseTest {
         Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-step-two.html");
         Assert.assertTrue(checkoutOverviewPage.finishCheckoutButton.isDisplayed());
 
-        String checkoutItemTotalString = checkoutOverviewPage.checkoutItemTotal.getText();
-        Double checkoutItemTotal = Double.parseDouble(checkoutItemTotalString.replace("Item total: $", "").trim());
-        String checkoutTaxString = checkoutOverviewPage.checkoutTax.getText();
-        Double checkoutTax = Double.parseDouble(checkoutTaxString.replace("Tax: $", "").trim());
-        String checkoutTotalString = checkoutOverviewPage.checkoutTotal.getText();
-        Double checkoutTotal = Double.parseDouble(checkoutTotalString.replace("Total: $", "").trim());
+        double checkoutItemTotal = checkoutOverviewPage.convertCheckoutItemTotalToDouble();
+        double checkoutTax = checkoutOverviewPage.convertCheckoutTaxToDouble();
+        double checkoutTotal = checkoutOverviewPage.convertCheckoutTotalToDouble();
 
         Assert.assertEquals(cartTotal, checkoutItemTotal);
         Assert.assertEquals(checkoutItemTotal+checkoutTax, checkoutTotal);

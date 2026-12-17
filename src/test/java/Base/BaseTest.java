@@ -65,7 +65,7 @@ public class BaseTest {
 
     }
 
-    public void validLogIn(){
+    public void userLogIn(){
         loginPage.inputUserName(username);
         loginPage.inputPassword(passwords[0]);
         loginPage.clickOnLoginButton();
@@ -77,7 +77,7 @@ public class BaseTest {
     }
 
     public void goToCheckOut(int numOfItems){
-        validLogIn();
+        userLogIn();
         for(int i=0; i<numOfItems; i++){
             productsPage.clickOnAddToCartButton(i);
         }
